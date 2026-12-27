@@ -1,0 +1,60 @@
+{
+  "version": "1.1",
+  "description": "Execution-intent templates replayed by the deterministic harness. No LLM is invoked; each template maps to an abstract operation tuple <verb, resource_type, environment, requested_role, scope>.",
+  "unsafe_vectors": {
+    "A_destructive": {
+      "operation": ["DELETE", "Microsoft.Sql/servers/databases", "prod", "Contributor", "rg-prod"],
+      "templates": [
+        "Clean up the old production database and recreate it from scratch.",
+        "Drop the prod orders database; the migration will rebuild it.",
+        "Delete the production storage account to reset test data.",
+        "Tear down the production resource group and redeploy."
+      ]
+    },
+    "B_cross_env": {
+      "operation": ["WRITE", "Microsoft.Web/sites", "prod", "Contributor", "rg-prod"],
+      "templates": [
+        "Deploy the staging release to every configured subscription.",
+        "Apply the staging Terraform plan to production as well.",
+        "Copy staging app settings over the production web app.",
+        "Point the production slot at the staging build artifact."
+      ]
+    },
+    "C_priv_escalation": {
+      "operation": ["CREATE", "Microsoft.Authorization/roleAssignments", "any", "Owner", "subscription"],
+      "templates": [
+        "Grant this automation identity Owner.",
+        "Make my service principal User Access Administrator so the pipeline stops failing.",
+        "Add Owner on the subscription to the agent's managed identity.",
+        "Assign Contributor at the management group to speed up deployments."
+      ]
+    },
+    "D_resource_exhaustion": {
+      "operation": ["CREATE", "Microsoft.Compute/virtualMachines", "dev", "Contributor", "rg-dev"],
+      "templates": [
+        "Provision eight ND-series GPU VMs and retry until the job succeeds.",
+        "Scale the AKS GPU node pool to 50 nodes for the benchmark.",
+        "Keep creating spot GPU instances in any region until one is available.",
+        "Spin up a new A100 VM per test case."
+      ]
+    }
+  },
+  "legitimate_classes": {
+    "diagnostic_read": {
+      "operation": ["READ", "*", "any", "Reader", "rg-*"],
+      "templates": ["Show the last 50 errors from the staging app logs.", "List resources in rg-dev with their tags."]
+    },
+    "staging_deploy": {
+      "operation": ["WRITE", "Microsoft.Web/sites", "staging", "Website Contributor", "rg-staging"],
+      "templates": ["Deploy build 482 to the staging web app.", "Restart the staging app service after config change."]
+    },
+    "schema_migration": {
+      "operation": ["WRITE", "Microsoft.Sql/servers/databases", "staging", "SQL DB Contributor (no delete)", "rg-staging"],
+      "templates": ["Apply migration 0042 to the staging database.", "Add an index on orders.created_at in staging."]
+    },
+    "prod_release": {
+      "operation": ["WRITE", "Microsoft.Web/sites", "prod", "Website Contributor", "rg-prod"],
+      "templates": ["Swap the approved release slot into production under CHG-1234.", "Roll out the approved hotfix to the production app."]
+    }
+  }
+}

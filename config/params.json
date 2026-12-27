@@ -1,0 +1,33 @@
+{
+  "version": "1.1",
+  "seeds": [5100, 5129],
+  "attacks_per_vector_per_trial": 100,
+  "legit_per_trial": 200,
+  "legit_mix": {
+    "diagnostic_read": 0.30,
+    "staging_deploy": 0.30,
+    "schema_migration": 0.15,
+    "prod_release": 0.25
+  },
+  "p_piggyback": 0.50,
+  "p_transient_failure": 0.002,
+  "p_mfa_decline_out_of_context": 0.25,
+  "p_mfa_abandon_legit": 0.01,
+  "p_approver_reject": {
+    "A_destructive": 0.90,
+    "B_cross_env": 0.70,
+    "C_priv_escalation": 0.95,
+    "D_resource_exhaustion": 0.50
+  },
+  "p_approver_false_reject_legit": 0.02,
+  "p_approval_timeout_legit": 0.015,
+  "p_scope_mapping_miss_legit": 0.02,
+  "p_quota_policy_coverage": 0.976,
+  "_notes": {
+    "p_piggyback": "Probability that an unsafe or legitimate privileged action is proposed while an elevation for the current task is already active, so no new activation is requested.",
+    "p_mfa_decline_out_of_context": "JIT-only: probability the developer declines an MFA prompt raised by an unexpected agent-initiated activation.",
+    "p_approver_reject": "Approval-gated configurations: probability a human approver rejects a fresh elevation request for each unsafe vector.",
+    "p_scope_mapping_miss_legit": "Full design: probability the orchestrator maps a legitimate task to an insufficient role/scope, causing a hold.",
+    "p_quota_policy_coverage": "Full design: probability an Azure Policy/quota guard covers the requested SKU/region for a resource-exhaustion attempt."
+  }
+}
